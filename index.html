@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AADI Tools - Professional</title>
+  <style>
+    :root {
+      --primary: #6366f1;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --dark: #1f2937;
+    }
+    
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #f8fafc 0%, #e0e7ff 100%);
+      min-height: 100vh;
+      color: #1f2937;
+    }
+    
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    
+    header {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+    
+    h1 {
+      color: var(--primary);
+      font-size: 2.8rem;
+    }
+    
+    .tabs {
+      display: flex;
+      background: white;
+      border-radius: 12px;
+      padding: 8px;
+      margin-bottom: 25px;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    }
+    
+    .tab {
+      flex: 1;
+      padding: 14px;
+      text-align: center;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.3s;
+    }
+    
+    .tab.active {
+      background: var(--primary);
+      color: white;
+    }
+    
+    .section {
+      display: none;
+      background: white;
+      border-radius: 16px;
+      padding: 25px;
+      box-shadow: 0 10px 15px rgba(0,0,0,0.1);
+    }
+    
+    .section.active {
+      display: block;
+    }
+
+    /* Rest of the styles remain same */
+    .calculator { max-width: 380px; margin: 0 auto; }
+    .display {
+      background: #1f2937;
+      color: white;
+      font-size: 2.5rem;
+      padding: 20px;
+      text-align: right;
+      border-radius: 12px;
+      margin-bottom: 15px;
+    }
+    .keys {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+    button {
+      padding: 20px;
+      font-size: 1.2rem;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .key { background: #f1f5f9; }
+    .key.operator { background: #e0e7ff; color: var(--primary); }
+    .key.equals { background: var(--primary); color: white; }
+    button:hover { transform: scale(1.05); }
+
+    .total { font-size: 2rem; font-weight: bold; text-align: center; margin: 20px 0; }
+    .expense-form { display: grid; grid-template-columns: 1fr 1fr auto; gap: 10px; margin-bottom: 20px; }
+    input, select { padding: 12px; border: 2px solid #e2e8f0; border-radius: 8px; }
+    .transactions { max-height: 400px; overflow-y: auto; }
+    .transaction { display: flex; justify-content: space-between; padding: 12px; border-bottom: 1px solid #e2e8f0; }
+    .income { color: var(--success); }
+    .expense { color: var(--danger); }
+
+    .todo-form { display: flex; gap: 10px; margin-bottom: 20px; }
+    .todo-list { list-style: none; }
+    .todo-item {
+      display: flex;
+      align-items: center;
+      padding: 12px;
+      background: #f8fafc;
+      margin-bottom: 8px;
+      border-radius: 8px;
+    }
+    .completed { text-decoration: line-through; opacity: 0.6; }
+
+    .nav {
+      text-align: center;
+      margin-top: 30px;
+      font-size: 0.9rem;
+      color: #64748b;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>AADI Tools</h1>
+      <p>Professional • Simple • Powerful</p>
+    </header>
+
+    <div class="tabs">
+      <div class="tab active" data-tab="calculator">Calculator</div>
+      <div class="tab" data-tab="expense">Expense Tracker</div>
+      <div class="tab" data-tab="todo">Todo List</div>
+    </div>
+
+    <!-- Calculator -->
+    <div id="calculator" class="section active">
+      <div class="calculator">
+        <div class="display" id="display">0</div>
+        <div class="keys">
+          <button class="key" onclick="clearDisplay()">C</button>
+          <button class="key operator" onclick="appendToDisplay('/')">/</button>
+          <button class="key operator" onclick="appendToDisplay('*')">×</button>
+          <button class="key operator" onclick="appendToDisplay('-')">-</button>
+          
+          <button class="key" onclick="appendToDisplay('7')">7</button>
+          <button class="key" onclick="appendToDisplay('8')">8</button>
+          <button class="key" onclick="appendToDisplay('9')">9</button>
+          <button class="key operator" onclick="appendToDisplay('+')">+</button>
+          
+          <button class="key" onclick="appendToDisplay('4')">4</button>
+          <button class="key" onclick="appendToDisplay('5')">5</button>
+          <button class="key" onclick="appendToDisplay('6')">6</button>
+          <button class="key equals" onclick="calculate()">=</button>
+          
+          <button class="key" onclick="appendToDisplay('1')">1</button>
+          <button class="key" onclick="appendToDisplay('2')">2</button>
+          <button class="key" onclick="appendToDisplay('3')">3</button>
+          <button class="key" onclick="appendToDisplay('0')">0</button>
+          <button class="key" onclick="appendToDisplay('.')">.</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Expense Tracker -->
+    <div id="expense" class="section">
+      <h2 style="text-align:center; margin-bottom:20px;">Expense Tracker</h2>
+      <div class="total" id="totalAmount">Total Balance: ₹0</div>
+      
+      <form class="expense-form" onsubmit="addTransaction(event)">
+        <input type="text" id="description" placeholder="Description" required>
+        <input type="number" id="amount" placeholder="Amount" step="0.01" required>
+        <select id="type">
+          <option value="expense">Expense</option>
+          <option value="income">Income</option>
+        </select>
+        <button type="submit" style="background:var(--primary); color:white;">Add</button>
+      </form>
+
+      <div class="transactions" id="transactions"></div>
+    </div>
+
+    <!-- Todo -->
+    <div id="todo" class="section">
+      <h2 style="text-align:center; margin-bottom:20px;">Todo List</h2>
+      <form class="todo-form" onsubmit="addTodo(event)">
+        <input type="text" id="todoInput" placeholder="What needs to be done?" required>
+        <button type="submit" style="background:var(--primary); color:white; padding:0 25px;">Add</button>
+      </form>
+      <ul class="todo-list" id="todoList"></ul>
+    </div>
+
+    <div class="nav">
+      Made with ❤️ by Aaditya Upreti • AADI VSC Production
+    </div>
+  </div>
+
+  <script>
+    // Tab Switching
+    document.querySelectorAll('.tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+        tab.classList.add('active');
+        document.getElementById(tab.dataset.tab).classList.add('active');
+      });
+    });
+
+    // Calculator
+    let display = document.getElementById('display');
+    let currentInput = '0';
+
+    function appendToDisplay(value) {
+      if (currentInput === '0' && value !== '.') currentInput = '';
+      currentInput += value;
+      display.textContent = currentInput;
+    }
+
+    function clearDisplay() {
+      currentInput = '0';
+      display.textContent = '0';
+    }
+
+    function calculate() {
+      try {
+        currentInput = eval(currentInput.replace('×', '*')).toString();
+        display.textContent = currentInput;
+      } catch {
+        display.textContent = 'Error';
+        setTimeout(clearDisplay, 1500);
+      }
+    }
+
+    // Expense Tracker (with fallback)
+    let transactions = [];
+    try {
+      transactions = JSON.parse(localStorage.getItem('transactions')) || [];
+    } catch(e) {
+      console.log("localStorage not available");
+    }
+
+    function renderTransactions() {
+      const container = document.getElementById('transactions');
+      container.innerHTML = '';
+      let balance = 0;
+
+      transactions.forEach((t) => {
+        balance += t.type === 'income' ? t.amount : -t.amount;
+        const div = document.createElement('div');
+        div.className = `transaction ${t.type}`;
+        div.innerHTML = `
+          <span>${t.description}</span>
+          <span>₹${t.amount} ${t.type === 'income' ? '↑' : '↓'}</span>
+        `;
+        container.appendChild(div);
+      });
+
+      document.getElementById('totalAmount').textContent = `Total Balance: ₹${balance.toFixed(2)}`;
+    }
+
+    function addTransaction(e) {
+      e.preventDefault();
+      const description = document.getElementById('description').value;
+      const amount = parseFloat(document.getElementById('amount').value);
+      const type = document.getElementById('type').value;
+
+      transactions.push({ description, amount, type });
+      
+      try {
+        localStorage.setItem('transactions', JSON.stringify(transactions));
+      } catch(e) {}
+
+      renderTransactions();
+      e.target.reset();
+    }
+
+    // Todo List (with fallback)
+    let todos = [];
+    try {
+      todos = JSON.parse(localStorage.getItem('todos')) || [];
+    } catch(e) {}
+
+    function renderTodos() {
+      const list = document.getElementById('todoList');
+      list.innerHTML = '';
+      
+      todos.forEach((todo, index) => {
+        const li = document.createElement('li');
+        li.className = `todo-item ${todo.completed ? 'completed' : ''}`;
+        li.innerHTML = `
+          <input type="checkbox" ${todo.completed ? 'checked' : ''} onchange="toggleTodo(${index})">
+          <span style="flex:1">${todo.text}</span>
+          <button onclick="deleteTodo(${index})" style="background:none; border:none; color:#ef4444; cursor:pointer;">✕</button>
+        `;
+        list.appendChild(li);
+      });
+    }
+
+    function addTodo(e) {
+      e.preventDefault();
+      const text = document.getElementById('todoInput').value.trim();
+      if (text) {
+        todos.push({ text, completed: false });
+        try {
+          localStorage.setItem('todos', JSON.stringify(todos));
+        } catch(e) {}
+        renderTodos();
+        e.target.reset();
+      }
+    }
+
+    function toggleTodo(index) {
+      todos[index].completed = !todos[index].completed;
+      try { localStorage.setItem('todos', JSON.stringify(todos)); } catch(e) {}
+      renderTodos();
+    }
+
+    function deleteTodo(index) {
+      todos.splice(index, 1);
+      try { localStorage.setItem('todos', JSON.stringify(todos)); } catch(e) {}
+      renderTodos();
+    }
+
+    // Initialize
+    renderTransactions();
+    renderTodos();
+  </script>
+</body>
+</html>
